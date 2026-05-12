@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>チャッピーGAMES | ゲーム制作ポートフォリオ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+JP:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #050810;
+      --bg-card: #0d1424;
+      --bg-card2: #111827;
+      --accent-cyan: #00f5ff;
+      --accent-purple: #a855f7;
+      --accent-pink: #f472b6;
+      --accent-green: #22d3ee;
+      --text-bright: #f0f8ff;
+      --text-mid: #94a3b8;
+      --text-dim: #475569;
+      --border: rgba(0,245,255,0.15);
+      --glow-cyan: 0 0 20px rgba(0,245,255,0.4);
+      --glow-purple: 0 0 20px rgba(168,85,247,0.4);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg-dark);
+      color: var(--text-bright);
+      font-family: 'Noto Sans JP', sans-serif;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* カスタムカーソル */
+    .cursor {
+      width: 12px; height: 12px;
+      background: var(--accent-cyan);
+      border-radius: 50%;
+      position: fixed;
+      top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.1s;
+      box-shadow: var(--glow-cyan);
+    }
+    .cursor-ring {
+      width: 36px; height: 36px;
+      border: 1.5px solid rgba(0,245,255,0.5);
+      border-radius: 50%;
+      position: fixed;
+      top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9998;
+      transition: transform 0.15s, width 0.2s, height 0.2s;
+    }
+
+    /* グリッドノイズ背景 */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,245,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,245,255,0.03) 1px, transparent 1px);
+      background-size: 50px 50px;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ── HEADER / HERO ── */
+    header {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 80px 24px 60px;
+      position: relative;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    /* 背景グロー */
+    header::after {
+      content: '';
+      position: absolute;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(168,85,247,0.12) 0%, transparent 70%);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      border: 1px solid var(--accent-cyan);
+      color: var(--accent-cyan);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      padding: 6px 20px;
+      border-radius: 4px;
+      margin-bottom: 32px;
+      animation: fadeIn 0.8s ease both;
+      box-shadow: var(--glow-cyan), inset 0 0 12px rgba(0,245,255,0.05);
+    }
+
+    .hero-logo {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(2.8rem, 8vw, 5.5rem);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 8px;
+      animation: fadeIn 0.8s 0.1s ease both;
+    }
+
+    .hero-logo .chappy {
+      color: var(--text-bright);
+    }
+    .hero-logo .games {
+      color: var(--accent-cyan);
+      text-shadow: 0 0 30px rgba(0,245,255,0.6), 0 0 60px rgba(0,245,255,0.3);
+    }
+
+    .hero-sub {
+      font-size: 0.9rem;
+      color: var(--text-mid);
+      letter-spacing: 0.1em;
+      margin-bottom: 48px;
+      animation: fadeIn 0.8s 0.2s ease both;
+    }
+
+    /* スキャンラインアニメーション */
+    .scanline {
+      position: absolute;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+      opacity: 0.3;
+      animation: scan 4s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes scan {
+      0% { top: -2px; }
+      100% { top: 100%; }
+    }
+
+    /* 統計バー */
+    .hero-stats {
+      display: flex;
+      gap: 48px;
+      justify-content: center;
+      margin-bottom: 56px;
+      animation: fadeIn 0.8s 0.3s ease both;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-num {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      text-shadow: var(--glow-cyan);
+      display: block;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+    }
+
+    .scroll-hint {
+      color: var(--text-dim);
+      font-size: 0.78rem;
+      font-family: 'Orbitron', sans-serif;
+      letter-spacing: 0.15em;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      animation: fadeIn 1s 0.6s ease both;
+    }
+
+    .scroll-arrow {
+      width: 1px;
+      height: 40px;
+      background: linear-gradient(to bottom, var(--accent-cyan), transparent);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* ── SECTION ── */
+    section {
+      padding: 100px 24px;
+      max-width: 1200px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .section-tag {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      color: var(--accent-purple);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-tag::before {
+      content: '';
+      display: block;
+      width: 24px;
+      height: 1px;
+      background: var(--accent-purple);
+    }
+
+    .section-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: var(--text-bright);
+    }
+
+    .section-desc {
+      color: var(--text-mid);
+      font-size: 0.92rem;
+      line-height: 1.9;
+      max-width: 560px;
+    }
+
+    /* ── GAME CARDS ── */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 56px;
+    }
+
+    @media (max-width: 900px) {
+      .games-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 560px) {
+      .games-grid { grid-template-columns: 1fr; }
+      .hero-stats { gap: 24px; }
+    }
+
+    .game-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+      position: relative;
+    }
+
+    .game-card:hover {
+      transform: translateY(-8px);
+      border-color: var(--accent-cyan);
+      box-shadow: var(--glow-cyan), 0 20px 60px rgba(0,0,0,0.5);
+    }
+
+    .game-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .game-card:hover::before {
+      opacity: 1;
+    }
+
+    /* サムネイル風ゲームビジュアル */
+    .game-visual {
+      height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .game-visual.dungeon {
+      background: linear-gradient(135deg, #0a0a1a 0%, #1a0a2e 50%, #0d1a0d 100%);
+    }
+
+    .game-visual.boxing {
+      background: linear-gradient(135deg, #1a0505 0%, #2d0808 50%, #1a1005 100%);
+    }
+
+    .game-visual.travel {
+      background: linear-gradient(135deg, #021a0f 0%, #052e1a 50%, #0a1a2e 100%);
+    }
+
+    .game-emoji {
+      font-size: 5rem;
+      filter: drop-shadow(0 0 20px rgba(255,255,255,0.3));
+      animation: float 3s ease-in-out infinite;
+      position: relative;
+      z-index: 1;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .game-visual-bg {
+      position: absolute;
+      inset: 0;
+      opacity: 0.2;
+    }
+
+    .game-visual.dungeon .game-visual-bg {
+      background:
+        radial-gradient(circle at 30% 50%, rgba(34,211,238,0.3), transparent 50%),
+        radial-gradient(circle at 70% 50%, rgba(168,85,247,0.3), transparent 50%);
+    }
+
+    .game-visual.boxing .game-visual-bg {
+      background:
+        radial-gradient(circle at 50% 50%, rgba(244,114,182,0.4), transparent 60%),
+        radial-gradient(circle at 20% 80%, rgba(251,146,60,0.3), transparent 40%);
+    }
+
+    .game-visual.travel .game-visual-bg {
+      background:
+        radial-gradient(circle at 50% 40%, rgba(34,197,94,0.3), transparent 55%),
+        radial-gradient(circle at 70% 70%, rgba(56,189,248,0.3), transparent 40%);
+    }
+
+    /* ゲーム種別タグ */
+    .game-genre-tag {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(0,0,0,0.6);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: var(--text-mid);
+      font-size: 0.7rem;
+      font-family: 'Orbitron', sans-serif;
+      letter-spacing: 0.1em;
+      padding: 4px 10px;
+      border-radius: 4px;
+      backdrop-filter: blur(8px);
+    }
+
+    .game-body {
+      padding: 24px 28px 28px;
+    }
+
+    .game-number {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      letter-spacing: 0.2em;
+      margin-bottom: 8px;
+    }
+
+    .game-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--text-bright);
+      margin-bottom: 10px;
+    }
+
+    .game-desc {
+      font-size: 0.87rem;
+      color: var(--text-mid);
+      line-height: 1.85;
+      margin-bottom: 20px;
+    }
+
+    /* タグ */
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .tag {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      padding: 4px 12px;
+      border-radius: 4px;
+      border: 1px solid;
+    }
+
+    .tag-cyan {
+      color: var(--accent-cyan);
+      border-color: rgba(0,245,255,0.3);
+      background: rgba(0,245,255,0.05);
+    }
+
+    .tag-purple {
+      color: var(--accent-purple);
+      border-color: rgba(168,85,247,0.3);
+      background: rgba(168,85,247,0.05);
+    }
+
+    .tag-pink {
+      color: var(--accent-pink);
+      border-color: rgba(244,114,182,0.3);
+      background: rgba(244,114,182,0.05);
+    }
+
+    /* プレイボタン */
+    .play-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      border: 1.5px solid var(--accent-cyan);
+      color: var(--accent-cyan);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.15em;
+      padding: 12px 28px;
+      border-radius: 6px;
+      text-decoration: none;
+      transition: all 0.25s;
+      cursor: none;
+    }
+
+    .play-btn:hover {
+      background: var(--accent-cyan);
+      color: var(--bg-dark);
+      box-shadow: var(--glow-cyan);
+    }
+
+    .play-btn .btn-icon {
+      font-size: 1rem;
+      transition: transform 0.2s;
+    }
+
+    .play-btn:hover .btn-icon {
+      transform: translateX(4px);
+    }
+
+    /* ── ABOUT / TECH STACK ── */
+    #about {
+      background: var(--bg-card2);
+      max-width: 100%;
+      padding: 100px 24px;
+    }
+
+    #about .inner {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-top: 48px;
+    }
+
+    .tech-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+
+    .tech-item:hover {
+      border-color: var(--accent-purple);
+      transform: translateY(-4px);
+      box-shadow: var(--glow-purple);
+    }
+
+    .tech-icon {
+      font-size: 2rem;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .tech-name {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.72rem;
+      color: var(--text-mid);
+      letter-spacing: 0.1em;
+    }
+
+    /* ── CONTACT / CTA ── */
+    #contact {
+      text-align: center;
+    }
+
+    .cta-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 64px 40px;
+      margin-top: 56px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-box::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(168,85,247,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .cta-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: var(--text-bright);
+    }
+
+    .cta-desc {
+      color: var(--text-mid);
+      font-size: 0.92rem;
+      line-height: 1.9;
+      margin-bottom: 36px;
+    }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+      color: var(--bg-dark);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      padding: 16px 40px;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+      cursor: none;
+    }
+
+    .cta-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 40px rgba(0,245,255,0.3), 0 10px 40px rgba(168,85,247,0.3);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 40px 24px;
+      color: var(--text-dim);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      border-top: 1px solid var(--border);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      backdrop-filter: blur(12px);
+      background: rgba(5,8,16,0.7);
+      border-bottom: 1px solid rgba(0,245,255,0.08);
+    }
+
+    .nav-logo {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--accent-cyan);
+      text-shadow: 0 0 12px rgba(0,245,255,0.5);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.15em;
+      color: var(--text-mid);
+      text-decoration: none;
+      transition: color 0.2s;
+      cursor: none;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent-cyan);
+    }
+
+    @media (max-width: 600px) {
+      nav { padding: 16px 20px; }
+      .nav-links { gap: 16px; }
+      .nav-links a { font-size: 0.6rem; }
+    }
+
+    /* 追加: カード番号装飾 */
+    .card-num-badge {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 4rem;
+      font-weight: 900;
+      color: rgba(255,255,255,0.04);
+      line-height: 1;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- カスタムカーソル -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="nav-logo">チャッピーGAMES</a>
+    <ul class="nav-links">
+      <li><a href="#games">GAMES</a></li>
+      <li><a href="#about">TECH</a></li>
+      <li><a href="#contact">CONTACT</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <header>
+    <div class="scanline"></div>
+    <div class="hero-badge">// INDIE GAME DEVELOPER PORTFOLIO</div>
+    <h1 class="hero-logo">
+      <span class="chappy">チャッピー</span><br>
+      <span class="games">GAMES</span>
+    </h1>
+    <p class="hero-sub">GAME CREATION × HOBBY ACCELERATION</p>
+
+    <div class="hero-stats">
+      <div class="stat-item">
+        <span class="stat-num" id="counter-games">0</span>
+        <span class="stat-label">GAMES</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num" id="counter-tech">0</span>
+        <span class="stat-label">TECH USED</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num" id="counter-year">0</span>
+        <span class="stat-label">YEAR STARTED</span>
+      </div>
+    </div>
+
+    <div class="scroll-hint">
+      <span>SCROLL</span>
+      <div class="scroll-arrow"></div>
+    </div>
+  </header>
+
+  <!-- GAMES -->
+  <section id="games">
+    <div class="section-tag">WORKS</div>
+    <h2 class="section-title">制作ゲーム一覧</h2>
+    <p class="section-desc">ブラウザで動くゲームをバニラJavaScript・HTMLで制作しています。気軽に遊んでみてください！</p>
+
+    <div class="games-grid reveal">
+
+      <!-- ドアダンジョン -->
+      <div class="game-card">
+        <div class="game-visual dungeon">
+          <div class="game-visual-bg"></div>
+          <span class="game-emoji">🚪</span>
+          <span class="game-genre-tag">RPG / DUNGEON</span>
+          <div class="card-num-badge">01</div>
+        </div>
+        <div class="game-body">
+          <div class="game-number">// GAME_01</div>
+          <h3 class="game-title">ドアダンジョン</h3>
+          <p class="game-desc">
+            扉を開けながらダンジョンを攻略するブラウザRPG。
+            モンスターとのバトル・報酬獲得・スキル成長など、
+            やり込み要素が詰まった1ファイル完結型ゲーム。
+          </p>
+          <div class="tag-row">
+            <span class="tag tag-cyan">VANILLA JS</span>
+            <span class="tag tag-purple">HTML5</span>
+            <span class="tag tag-pink">WEB AUDIO API</span>
+          </div>
+          <a href="https://ultrahappychappy.github.io/door-dungeon/" target="_blank" rel="noopener" class="play-btn">
+            <span class="btn-icon">▶</span> PLAY NOW
+          </a>
+        </div>
+      </div>
+
+      <!-- ボクシングゲーム -->
+      <div class="game-card">
+        <div class="game-visual boxing">
+          <div class="game-visual-bg"></div>
+          <span class="game-emoji">🥊</span>
+          <span class="game-genre-tag">ACTION / SPORTS</span>
+          <div class="card-num-badge">02</div>
+        </div>
+        <div class="game-body">
+          <div class="game-number">// GAME_02</div>
+          <h3 class="game-title">ボクシングゲーム</h3>
+          <p class="game-desc">
+            チャッピーの趣味でもあるボクシングをテーマにしたブラウザゲーム。
+            スピード感のある操作と爽快なアクションが特徴。
+            ボクシング未経験者にも楽しめる設計。
+          </p>
+          <div class="tag-row">
+            <span class="tag tag-cyan">VANILLA JS</span>
+            <span class="tag tag-purple">HTML5</span>
+            <span class="tag tag-pink">CANVAS</span>
+          </div>
+          <a href="https://ultrahappychappy.github.io/boxing/" target="_blank" rel="noopener" class="play-btn">
+            <span class="btn-icon">▶</span> PLAY NOW
+          </a>
+        </div>
+      </div>
+
+      <!-- 海外旅行準備クイズ -->
+      <div class="game-card">
+        <div class="game-visual travel">
+          <div class="game-visual-bg"></div>
+          <span class="game-emoji">✈️</span>
+          <span class="game-genre-tag">QUIZ / TRAVEL</span>
+          <div class="card-num-badge">03</div>
+        </div>
+        <div class="game-body">
+          <div class="game-number">// GAME_03</div>
+          <h3 class="game-title">海外旅行準備ゲーム</h3>
+          <p class="game-desc">
+            はじめての海外旅行前に役立つ知識をゲームで楽しく学べる。
+            クイズ形式で旅の準備・マナー・現地情報を習得。
+            旅好きチャッピーの経験を詰め込んだ作品。
+          </p>
+          <div class="tag-row">
+            <span class="tag tag-cyan">VANILLA JS</span>
+            <span class="tag tag-purple">HTML5</span>
+            <span class="tag tag-pink">QUIZ</span>
+          </div>
+          <a href="https://ultrahappychappy.github.io/Preparation-for-overseas-travel/" target="_blank" rel="noopener" class="play-btn">
+            <span class="btn-icon">▶</span> PLAY NOW
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- TECH STACK -->
+  <section id="about" style="background:var(--bg-card2);max-width:100%;padding:100px 24px;">
+    <div style="max-width:1200px;margin:0 auto;">
+      <div class="section-tag">TECH STACK</div>
+      <h2 class="section-title">使用技術</h2>
+      <p class="section-desc">ブラウザだけで動く軽量・シンプルな技術構成にこだわっています。</p>
+
+      <div class="tech-grid reveal">
+        <div class="tech-item">
+          <span class="tech-icon">🌐</span>
+          <div class="tech-name">HTML5</div>
+        </div>
+        <div class="tech-item">
+          <span class="tech-icon">🎨</span>
+          <div class="tech-name">CSS3</div>
+        </div>
+        <div class="tech-item">
+          <span class="tech-icon">⚙️</span>
+          <div class="tech-name">VANILLA JS</div>
+        </div>
+        <div class="tech-item">
+          <span class="tech-icon">🎵</span>
+          <div class="tech-name">WEB AUDIO API</div>
+        </div>
+        <div class="tech-item">
+          <span class="tech-icon">🖼️</span>
+          <div class="tech-name">CANVAS API</div>
+        </div>
+        <div class="tech-item">
+          <span class="tech-icon">🐙</span>
+          <div class="tech-name">GITHUB PAGES</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="section-tag">CONTACT</div>
+    <h2 class="section-title">ゲーム制作に挑戦してみたい方へ</h2>
+    <p class="section-desc">「ゲームを作ってみたいけど、何から始めればいいかわからない」そんな方のサポートもしています。</p>
+
+    <div class="cta-box reveal">
+      <h3 class="cta-title">一緒にゲームを作りましょう</h3>
+      <p class="cta-desc">
+        HobbyBoostでは、ゲーム制作・WEB制作・コーティングの<br>
+        入門サポートを行っています。初回相談は無料です！
+      </p>
+      <a href="https://lin.ee/w0Bv5nv" target="_blank" rel="noopener" class="cta-btn">
+        💬 LINEで相談する
+      </a>
+      <div style="margin-top:32px;">
+        <img src="https://qr-official.line.me/gs/M_166vukxx_GW.png?oat_content=qr"
+             alt="LINE QRコード"
+             style="width:120px;height:120px;border-radius:8px;border:3px solid rgba(0,245,255,0.2);opacity:0.9;">
+        <p style="font-size:0.72rem;color:var(--text-dim);margin-top:8px;font-family:'Orbitron',sans-serif;letter-spacing:0.1em;">QR CODE / LINE ADD</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2026 チャッピーGAMES — ALL RIGHTS RESERVED</p>
+    <p style="margin-top:8px;font-size:0.6rem;">BUILT WITH VANILLA JS × HTML × CSS</p>
+  </footer>
+
+  <script>
+    // カスタムカーソル
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      cursor.style.transform = `translate(${mx - 6}px, ${my - 6}px)`;
+    });
+
+    function animateRing() {
+      rx += (mx - rx) * 0.12;
+      ry += (my - ry) * 0.12;
+      ring.style.transform = `translate(${rx - 18}px, ${ry - 18}px)`;
+      requestAnimationFrame(animateRing);
+    }
+    animateRing();
+
+    // ホバー時のカーソル拡大
+    document.querySelectorAll('a, button, .game-card, .tech-item').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        cursor.style.transform += ' scale(1.5)';
+        ring.style.width = '56px';
+        ring.style.height = '56px';
+        ring.style.borderColor = 'rgba(0,245,255,0.8)';
+      });
+      el.addEventListener('mouseleave', () => {
+        ring.style.width = '36px';
+        ring.style.height = '36px';
+        ring.style.borderColor = 'rgba(0,245,255,0.5)';
+      });
+    });
+
+    // カウンターアニメーション
+    function animateCounter(el, target, duration, suffix = '') {
+      let start = 0;
+      const step = target / (duration / 16);
+      const timer = setInterval(() => {
+        start = Math.min(start + step, target);
+        el.textContent = Math.floor(start) + suffix;
+        if (start >= target) clearInterval(timer);
+      }, 16);
+    }
+
+    // IntersectionObserver でヒーロー表示後に発火
+    const counterObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          animateCounter(document.getElementById('counter-games'), 3, 1000);
+          animateCounter(document.getElementById('counter-tech'), 6, 1200);
+          animateCounter(document.getElementById('counter-year'), 2024, 1500);
+          counterObserver.disconnect();
+        }
+      });
+    }, { threshold: 0.5 });
+
+    counterObserver.observe(document.querySelector('header'));
+
+    // スクロールリビール
+    const reveals = document.querySelectorAll('.reveal');
+    const revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    reveals.forEach(el => revealObserver.observe(el));
+  </script>
+
+</body>
+</html>
